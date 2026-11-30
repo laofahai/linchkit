@@ -1,0 +1,98 @@
+x-runtime: &runtime
+  image: ${LINCHKIT_RUNTIME_IMAGE:-linchkit-v2:local}
+  build:
+    context: ..
+    dockerfile: v2/Dockerfile
+    args:
+      LINCHKIT_RELEASE_REVISION: ${LINCHKIT_RELEASE_REVISION:-dev}
+  init: true
+
+x-database-env: &database-env
+  DATABASE_URL: "postgres://linchkit:${LINCHKIT_DB_PASSWORD:-local-linchkit}@postgres:5432/${LINCHKIT_DB_NAME:-linchkit}"
+
+x-telemetry-env: &telemetry-env
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+
+x-host-env: &host-env
+  LINCHKIT_HOST_MODULE: ${LINCHKIT_HOST_MODULE:-}
+  LINCHKIT_ODOO_URL: ${LINCHKIT_ODOO_URL:-}
+  LINCHKIT_ODOO_ORGANIZATION: ${LINCHKIT_ODOO_ORGANIZATION:-}
+  LINCHKIT_ODOO_DATABASE: ${LINCHKIT_ODOO_DATABASE:-}
+  LINCHKIT_ODOO_USERNAME: ${LINCHKIT_ODOO_USERNAME:-}
+  LINCHKIT_ODOO_API_KEY: ${LINCHKIT_ODOO_API_KEY:-}
+  LINCHKIT_ODOO_MODEL: ${LINCHKIT_ODOO_MODEL:-}
+  LINCHKIT_ODOO_FIELDS: ${LINCHKIT_ODOO_FIELDS:-}
+
+services:
+  postgres:
+    image: postgres:16.13-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: linchkit
+      POSTGRES_DB: ${LINCHKIT_DB_NAME:-linchkit}
+      POSTGRES_PASSWORD: ${LINCHKIT_DB_PASSWORD:-local-linchkit}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linchkit -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *runtime
+    command: ["bun", "v2/storage/migrate.ts"]
+    environment: *database-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *runtime
+    restart: unless-stopped
+    environment:
+      <<: [*database-env, *telemetry-env, *host-env]
+      BIND_HOST: 0.0.0.0
+      PORT: "3182"
+      PUBLIC_ORIGIN: ${LINCHKIT_PUBLIC_ORIGIN:-http://127.0.0.1:${LINCHKIT_HTTP_PORT:-3184}}
+      LINCHKIT_PACK_HOT_RELOAD: ${LINCHKIT_PACK_HOT_RELOAD:-false}
+      LINCHKIT_PACK_MODULE: ${LINCHKIT_PACK_MODULE:-}
+      GITHUB_RELEASE_REPOSITORY: ${GITHUB_RELEASE_REPOSITORY:-}
+      GITHUB_RELEASE_WORKFLOW_ID: ${GITHUB_RELEASE_WORKFLOW_ID:-}
+      GITHUB_RELEASE_ORGANIZATION: ${GITHUB_RELEASE_ORGANIZATION:-}
+      GITHUB_RELEASE_TOKEN: ${GITHUB_RELEASE_TOKEN:-}
+    ports:
+      - "127.0.0.1:${LINCHKIT_HTTP_PORT:-3184}:3182"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "bun", "-e", "process.exit((await fetch('http://127.0.0.1:3182/readyz')).ok ? 0 : 1)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    <<: *runtime
+    command: ["bun", "v2/worker.ts"]
+    restart: unless-stopped
+    environment:
+      <<: [*database-env, *telemetry-env, *host-env]
+      LINCHKIT_WORKER_FIXTURE: ${LINCHKIT_WORKER_FIXTURE:-false}
+      LINCHKIT_EVENT_PACK_MODULE: ${LINCHKIT_EVENT_PACK_MODULE:-}
+      LINCHKIT_INVESTIGATION_MODULE: ${LINCHKIT_INVESTIGATION_MODULE:-}
+      LINCHKIT_INVESTIGATION_ORGANIZATION: ${LINCHKIT_INVESTIGATION_ORGANIZATION:-}
+      LINCHKIT_AI_MODEL: ${LINCHKIT_AI_MODEL:-}
+      LINCHKIT_OBSERVATIONS_FILE: ${LINCHKIT_OBSERVATIONS_FILE:-}
+      LINCHKIT_INVESTIGATION_SCHEDULES: ${LINCHKIT_INVESTIGATION_SCHEDULES:-}
+      LINCHKIT_OPENOBSERVE_SOURCE: ${LINCHKIT_OPENOBSERVE_SOURCE:-}
+      LINCHKIT_OPENOBSERVE_AUTHORIZATION: ${LINCHKIT_OPENOBSERVE_AUTHORIZATION:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

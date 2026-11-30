@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # scripts/verify-test-coverage.sh — prove that scripts/run-tests.sh executes
-# EVERY `*.test.ts(x)` in the repo (excluding node_modules), with zero gaps.
+# EVERY tracked or unignored `*.test.ts(x)` in the current checkout.
 #
 # This is a STATIC check: it does NOT run any tests. It asserts that every test
 # file on disk falls under one of the batch *targets* declared in run-tests.sh.
@@ -37,14 +37,15 @@ packages/starters/
 packages/cli/
 scripts/
 config/
+v2/
 e2e/
 addons/
 "
 
 gaps=""
 total=0
-while IFS= read -r f; do
-  rel="${f#./}"
+while IFS= read -r -d '' rel; do
+  [ -f "$rel" ] || continue
   total=$((total + 1))
   covered=0
   while IFS= read -r p; do
@@ -59,8 +60,7 @@ EOF
     gaps="${gaps}${rel}
 "
   fi
-done < <(find . \( -name '*.test.ts' -o -name '*.test.tsx' \) \
-           -not -path '*/node_modules/*' | sort -u)
+done < <(git ls-files -z --cached --others --exclude-standard -- '*.test.ts' '*.test.tsx')
 
 echo "Test files on disk: ${total}"
 echo "run-tests.sh batch prefixes:$(printf '%s' "$COVERED_PREFIXES" | tr '\n' ' ')"

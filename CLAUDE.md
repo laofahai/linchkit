@@ -9,6 +9,8 @@ Life system: **Sense + Memory + Awareness + Insight + Proposal** (Spec 55)
 
 ## Principles
 
+- **Agent-first development** — AI agents are primary developers. Every model, SDK, module, command, diagnostic and recovery path must be discoverable, understandable, changeable and verifiable through explicit contracts. This is a framework-wide architectural requirement, including features with no AI calls. Runtime v2 guidance: `v2/AGENTS.md` and `docs/design/runtime-platform-foundation.md`.
+- **Routine cleanup** — Own and promptly clean disposable files, test data, containers and processes on success, failure and interruption. Keep intentional deliverables and reusable fixtures. Preserve other tasks' artifacts and existing user work. Each operation includes its cleanup.
 - **KISS / YAGNI** — Don't build what you don't need
 - **Data Structures First** — Design data structures before writing code
 - **Communicate in Chinese** — Always use Chinese when talking to the user

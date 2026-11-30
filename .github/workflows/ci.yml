@@ -12,6 +12,22 @@ permissions:
   contents: read
 
 jobs:
+  runtime-v2:
+    name: Runtime v2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Install v2 locked dependencies
+        working-directory: v2
+        run: bun install --frozen-lockfile
+      - name: Verify runtime with isolated disposable databases
+        run: bun run v2:verify
+
   quality:
     name: Code Quality
     runs-on: ubuntu-latest

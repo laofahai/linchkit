@@ -6,6 +6,14 @@
 
 ---
 
+## Run the rewrite MVP
+
+AI agents are primary developers. The framework exposes explicit shared contracts and reproducible verification across its model, SDK, modules and interfaces. [Runtime development map](v2/AGENTS.md) · Run `bun run v2:verify` for automatic isolated verification with no manual test database configuration.
+
+Run `bun run mvp` from this checkout to try the receiving workflow against a disposable Odoo 18 instance. Warehouse staff select a supplier channel, register a delivery and submit it. Supervisors process pending requests. A single pack supplies the web, CLI and MCP actions. The walkthrough uses synthetic data.
+
+To develop your own application, run `bun run app:new ./my-warehouse workflow` followed by `bun run app:dev ./my-warehouse`. Edit the generated `pack.ts` to change the model. The development database is scoped to the project directory. [Runtime guide and prerequisites](v2/storage/README.md) · [Rewrite design and verification](docs/design/runtime-rewrite-proposal.md)
+
 ## What is LinchKit?
 
 LinchKit is the layer that keeps an AI-native business system **bound to the rules that govern it**. You declare the system's intent — entities, actions, rules, policies — and the runtime enforces it: every mutation flows through an Action, every change (human-authored or AI-proposed) flows through a Proposal → Validation → Approval pipeline, and rules are enforced at execution time, not merely documented.

@@ -1,0 +1,31 @@
+{
+  "name": "linchkit-runtime-v2",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./sdk": "./sdk.ts"
+  },
+  "scripts": {
+    "cli": "bun cli.ts",
+    "build:cli": "bun build-cli.ts",
+    "web": "bun web.ts",
+    "mcp": "bun mcp.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "3.0.69",
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/exporter-trace-otlp-http": "0.218.0",
+    "@opentelemetry/resources": "2.7.1",
+    "@opentelemetry/sdk-node": "0.218.0",
+    "ai": "6.0.199",
+    "drizzle-orm": "0.45.2",
+    "postgres": "3.4.9",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.10"
+  }
+}

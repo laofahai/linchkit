@@ -6,6 +6,14 @@
 
 ---
 
+## 运行重写版 MVP
+
+AI agents are primary developers. The model, SDK, modules and interfaces must be discoverable, understandable and verifiable through shared contracts. [Runtime development map](v2/AGENTS.md) · `bun run v2:verify` manages isolated verification without manual test database configuration.
+
+从仓库根目录运行 `bun run mvp`，可在隔离的 Odoo 18 和 PostgreSQL 上体验收货应用。仓管选择供应渠道、登记到货并提交，主管在待审批队列处理。同一个行业包提供网页、CLI 和 MCP。命令会先验证环境和业务路径，再保留可操作的本地服务。该体验使用合成数据。
+
+要用自己的目录开发，执行 `bun run app:new ./my-warehouse workflow`，再执行 `bun run app:dev ./my-warehouse`。生成的 `pack.ts` 是应用定义，本地开发数据库随项目保留。[运行要求与宿主接入](v2/storage/README.md) · [重写设计与已验证范围](docs/design/runtime-rewrite-proposal.md)
+
 ## LinchKit 是什么？
 
 LinchKit 是这样一层：让一个 AI 原生的业务系统，**始终被绑定到治理它的规则上**。你声明系统的意图——实体、动作、规则、制度——运行时负责强制执行：所有数据变更经由 Action，所有改动（人写的或 AI 提议的）经由 Proposal → 校验 → 审批 流水线，规则在执行时被强制，而不只是写在文档里。

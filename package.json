@@ -8,11 +8,17 @@
     "addons/adapter-ui/cap-adapter-ui/ui-kit"
   ],
   "scripts": {
+    "app:new": "bun v2/scaffold.ts",
+    "app:dev": "bun run v2:build-web && bun v2/dev.ts",
+    "v2:build-web": "bun v2/frontend/build.tsx",
     "ai:eval": "bun addons/ai-provider/cap-ai-provider/bin/ai-eval.ts",
     "check": "biome check .",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "typecheck": "bunx tsc --noEmit",
+    "mvp": "bash spikes/rewrite-validation/odoo/run_live_channels.sh --receiving-serve",
+    "v2:check": "biome check v2 && tsc --project v2/tsconfig.json && bun test ./v2/",
+    "v2:verify": "bun --no-env-file scripts/verify-runtime-v2.ts",
     "test": "bash scripts/run-tests.sh",
     "test:coverage": "bash scripts/verify-test-coverage.sh",
     "test:e2e": "bash scripts/run-e2e-browser.sh",
@@ -34,6 +40,7 @@
     "bun-types": "latest",
     "drizzle-kit": "^0.31.10",
     "puppeteer-core": "^25.1.0",
+    "react-hook-form": "7.92.0",
     "tsup": "^8.5.1"
   },
   "dependencies": {

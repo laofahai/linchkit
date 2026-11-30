@@ -37,8 +37,8 @@
 # COVERAGE
 # --------
 # The union of the batch targets provably covers every `*.test.ts(x)` in the
-# repo (excluding node_modules). `scripts/verify-test-coverage.sh` proves this
-# by diffing the union of executed file headers against `find`.
+# current checkout. `scripts/verify-test-coverage.sh` checks the declared
+# targets against tracked and unignored test files.
 #
 # Bun positional-arg semantics (verified on 1.2.18):
 #   * A directory path ending in `/` (e.g. `./addons/`) is SCANNED as a tree.
@@ -141,6 +141,7 @@ run_batch "packages/devtools" ./packages/devtools/
 run_batch "packages/starters" ./packages/starters/
 run_batch "scripts"           ./scripts/
 run_batch "config"            ./config/
+run_batch "runtime v2"        ./v2/
 run_batch "e2e"               ./e2e/
 run_batch "addons"            ./addons/
 
