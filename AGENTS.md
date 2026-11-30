@@ -2,6 +2,12 @@
 
 ## Overview
 
+**Core design principle:** AI agents are primary developers of LinchKit applications and framework capabilities. Make every model, SDK contract, module boundary, command, error and recovery path easy for an agent to discover, understand, change and verify. Use one declared contract across Web, CLI, MCP and API; supply executable defaults, inspectable state, structured results and reproducible verification. Evaluate architecture and implementation against this principle, including features with no AI model calls.
+
+**Routine cleanup:** Own the lifecycle of everything you create during development. Remove disposable files, test data, containers and processes as soon as they are no longer needed, including failure and interruption paths. Retain only intentional deliverables and reusable fixtures. Never remove another task's artifacts or existing user work. Cleanup is part of completing each operation, not a separate end-of-session task.
+
+For runtime v2 work, read `v2/AGENTS.md` and `docs/design/runtime-platform-foundation.md` before applying legacy architecture assumptions.
+
 This project is built with **LinchKit**, an AI-Native Software Capability Runtime.
 
 Meta-model: **Entity + Action + Rule + State + Event + EventHandler + View + Flow + Relation**

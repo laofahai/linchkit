@@ -93,6 +93,7 @@ export {
   InputGroupTextarea,
 } from "./input-group";
 export { Label } from "./label";
+export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "./native-select";
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover";
 export {
   Select,

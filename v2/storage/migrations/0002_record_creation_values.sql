@@ -1,0 +1,1 @@
+ALTER TABLE "linchkit_native_records" ADD COLUMN "creation_values" jsonb;
